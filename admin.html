@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — VIT Community</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script> tailwind.config = { darkMode: 'class' }; </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="sticky top-0 z-30 border-b" style="background:var(--surface); border-color:var(--border)">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center gap-4">
+      <a href="home.html" class="flex items-center gap-2 font-bold text-lg" style="color:var(--text)">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold">V</div>
+        <span class="hidden sm:inline">VIT Community</span>
+      </a>
+      <div class="flex-1"></div>
+      <button id="themeToggle" class="text-xl">🌙</button>
+      <a href="profile.html" class="flex items-center gap-2">
+        <div id="userAvatar" class="avatar w-9 h-9 text-sm"></div>
+      </a>
+      <button id="logoutBtn" class="text-sm px-3 py-1.5 border rounded-md" style="border-color:var(--border); color:var(--text-muted)">Logout</button>
+    </div>
+  </header>
+
+  <div class="max-w-6xl mx-auto px-4 py-6">
+    <div class="flex items-center gap-2 text-sm mb-3" style="color:var(--text-muted)">
+      <a href="home.html" class="hover:underline">Home</a><span>/</span>
+      <span style="color:var(--text)">Admin</span>
+    </div>
+    <h1 class="text-2xl font-bold mb-1" style="color:var(--text)">🛡️ Admin Panel</h1>
+    <p class="text-sm mb-4" style="color:var(--text-muted)">Manage complaints, announcements, channels, events and more</p>
+
+    <!-- Tabs -->
+    <div class="flex flex-wrap gap-2 mb-4 border-b pb-3" style="border-color:var(--border)">
+      <button class="tab admin-tab active" data-tab="overview">📊 Overview</button>
+      <button class="tab admin-tab" data-tab="complaints">📝 Complaints</button>
+      <button class="tab admin-tab" data-tab="pin">📌 Pin announcement</button>
+      <button class="tab admin-tab" data-tab="events">📅 Events</button>
+      <button class="tab admin-tab" data-tab="channels">💬 Channels</button>
+      <button class="tab admin-tab" data-tab="reps">🧑‍💼 Reps</button>
+      <button class="tab admin-tab" data-tab="directory">📍 Directory</button>
+    </div>
+
+    <div id="adminContent"></div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/channels.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if (Auth.requireAdmin()) {
+      App.initNav({ page: 'admin' });
+
+      const Admin = {
+        currentTab: 'overview',
+
+        render() {
+          switch (this.currentTab) {
+            case 'overview':   return this.overview();
+            case 'complaints': return this.complaints();
+            case 'pin':        return this.pin();
+            case 'events':     return this.events();
+            case 'channels':   return this.channels();
+            case 'reps':       return this.reps();
+            case 'directory':  return this.directory();
+          }
+        },
+
+        overview() {
+          const all = getComplaints();
+          const submitted = all.filter(c => c.status === 'submitted').length;
+          const progress = all.filter(c => c.status === 'progress').length;
+          const resolved = all.filter(c => c.status === 'resolved').length;
+          return `
+            <div class="grid md:grid-cols-4 gap-3">
+              <div class="card p-4">
+                <div class="text-sm" style="color:var(--text-muted)">Total complaints</div>
+                <div class="text-3xl font-bold">${all.length}</div>
+              </div>
+              <div class="card p-4">
+                <div class="text-sm" style="color:var(--text-muted)">Submitted</div>
+                <div class="text-3xl font-bold text-amber-500">${submitted}</div>
+              </div>
+              <div class="card p-4">
+                <div class="text-sm" style="color:var(--text-muted)">In progress</div>
+                <div class="text-3xl font-bold text-blue-500">${progress}</div>
+              </div>
+              <div class="card p-4">
+                <div class="text-sm" style="color:var(--text-muted)">Resolved</div>
+                <div class="text-3xl font-bold text-green-500">${resolved}</div>
+              </div>
+            </div>
+            <div class="card p-4 mt-4">
+              <div class="font-semibold mb-3">Recent activity</div>
+              ${getPosts().slice(0, 5).map(p => {
+                const author = getUsers().find(u => u.id === p.authorId);
+                return `<div class="text-sm py-1 border-b last:border-0" style="border-color:var(--border)">
+                  <strong>${escapeHtml(author ? author.name : 'User')}</strong>: ${escapeHtml(p.text.slice(0, 80))}
+                </div>`;
+              }).join('')}
+            </div>
+          `;
+        },
+
+        complaints() {
+          const all = getComplaints().sort((a, b) => b.createdAt - a.createdAt);
+          if (all.length === 0) return '<p style="color:var(--text-muted)">No complaints yet</p>';
+          return `<div class="space-y-3">
+            ${all.map(c => {
+              const author = getUsers().find(u => u.id === c.userId);
+              return `<div class="card p-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-semibold capitalize">${escapeHtml(c.category)}</div>
+                    <div class="text-xs" style="color:var(--text-muted)">by ${escapeHtml(author ? author.name : 'User')} · ${timeAgo(c.createdAt)}</div>
+                  </div>
+                  <span class="status-pill status-${c.status === 'progress' ? 'progress' : c.status}">${c.status === 'progress' ? 'In Progress' : c.status.charAt(0).toUpperCase() + c.status.slice(1)}</span>
+                </div>
+                <div class="mt-2 text-sm">${escapeHtml(c.text)}</div>
+                ${c.image ? `<img src="${c.image}" class="mt-2 rounded-lg max-h-48" />` : ''}
+                <div class="mt-3 flex gap-2 flex-wrap">
+                  ${c.status === 'submitted' ? `<button class="px-3 py-1.5 bg-blue-600 text-white rounded text-sm" data-act="progress" data-id="${c.id}">Mark In Progress</button>` : ''}
+                  ${c.status !== 'resolved' ? `<button class="px-3 py-1.5 bg-green-600 text-white rounded text-sm" data-act="resolved" data-id="${c.id}">Mark Resolved</button>` : ''}
+                  <button class="px-3 py-1.5 bg-gray-200 rounded text-sm" data-act="comment" data-id="${c.id}">Add update</button>
+                </div>
+                ${c.updates && c.updates.length ? `<div class="mt-2 text-xs" style="color:var(--text-muted)">${c.updates.length} update(s)</div>` : ''}
+              </div>`;
+            }).join('')}
+          </div>`;
+        },
+
+        pin() {
+          return `<div class="card p-4">
+            <h3 class="font-semibold mb-2">📌 Pin announcement</h3>
+            <p class="text-sm mb-3" style="color:var(--text-muted)">Post an announcement that all users will see in their feed.</p>
+            <form id="pinForm" class="space-y-3">
+              <input id="pinTitle" type="text" required placeholder="Title (e.g. Holiday Notice)"
+                class="w-full px-3 py-2 border rounded-lg" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+              <textarea id="pinText" rows="3" required placeholder="Full message…"
+                class="w-full px-3 py-2 border rounded-lg" style="background:var(--surface); border-color:var(--border); color:var(--text)"></textarea>
+              <div>
+                <label class="text-sm font-semibold">Post to channel:</label>
+                <select id="pinChannel" class="ml-2 px-2 py-1 border rounded">
+                  <option value="c1">Campus Announcements</option>
+                  ${getChannels().filter(c => c.category !== 'general').map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}
+                </select>
+              </div>
+              <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold">Post announcement</button>
+            </form>
+          </div>`;
+        },
+
+        events() {
+          const all = getEvents().sort((a, b) => a.date.localeCompare(b.date));
+          return `<div class="card p-4">
+            <h3 class="font-semibold mb-3">📅 Manage events</h3>
+            <form id="eventForm" class="space-y-3 mb-4 pb-4 border-b" style="border-color:var(--border)">
+              <div class="grid md:grid-cols-2 gap-3">
+                <input id="evTitle" required placeholder="Event title" class="px-3 py-2 border rounded-lg" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+                <input id="evVenue" required placeholder="Venue" class="px-3 py-2 border rounded-lg" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+                <input id="evDate" type="date" required class="px-3 py-2 border rounded-lg" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+                <input id="evTime" required placeholder="e.g. 14:00 - 17:00" class="px-3 py-2 border rounded-lg" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+                <input id="evOrg" required placeholder="Organizer" class="px-3 py-2 border rounded-lg" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+                <label class="flex items-center gap-2"><input id="evOD" type="checkbox" class="w-4 h-4" /> OD eligible</label>
+              </div>
+              <textarea id="evDesc" placeholder="Description (optional)" class="w-full px-3 py-2 border rounded-lg" style="background:var(--surface); border-color:var(--border); color:var(--text)"></textarea>
+              <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold">Add event</button>
+            </form>
+            <h4 class="font-semibold mb-2 text-sm" style="color:var(--text-muted)">All events (${all.length})</h4>
+            <div class="space-y-2">
+              ${all.map(e => `<div class="card p-3 flex items-center justify-between">
+                <div>
+                  <div class="font-semibold text-sm">${escapeHtml(e.title)}</div>
+                  <div class="text-xs" style="color:var(--text-muted)">${e.date} · ${escapeHtml(e.time)} · ${escapeHtml(e.venue)}</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  ${e.odEligible ? '<span class="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700">OD</span>' : ''}
+                  <button class="text-xs text-red-600" data-del-event="${e.id}">Delete</button>
+                </div>
+              </div>`).join('')}
+            </div>
+          </div>`;
+        },
+
+        channels() {
+          const all = getChannels();
+          return `<div class="card p-4">
+            <h3 class="font-semibold mb-3">💬 All channels (${all.length})</h3>
+            <div class="grid md:grid-cols-2 gap-2">
+              ${all.map(c => `<div class="card p-3">
+                <div class="flex items-center gap-2">
+                  <span>${c.icon}</span>
+                  <span class="font-medium">${escapeHtml(c.name)}</span>
+                </div>
+                <div class="text-xs mt-1" style="color:var(--text-muted)">${c.category}${c.gender ? ' · ' + c.gender : ''}${c.hostelerOnly ? ' · hosteler-only' : ''}</div>
+              </div>`).join('')}
+            </div>
+          </div>`;
+        },
+
+        reps() {
+          const reps = getReps();
+          return `<div class="card p-4">
+            <h3 class="font-semibold mb-3">🧑‍💼 Representatives (${reps.length})</h3>
+            <form id="repForm" class="space-y-3 mb-4 pb-4 border-b" style="border-color:var(--border)">
+              <div class="grid md:grid-cols-2 gap-3">
+                <input id="repName" required placeholder="Name" class="px-3 py-2 border rounded-lg" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+                <input id="repBlock" required placeholder="Block (e.g. MH-A)" class="px-3 py-2 border rounded-lg" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+                <input id="repRole" required placeholder="Role (e.g. Hostel Secretary)" class="px-3 py-2 border rounded-lg" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+                <input id="repPhone" required placeholder="Phone" class="px-3 py-2 border rounded-lg" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+                <input id="repEmail" required placeholder="Email" class="px-3 py-2 border rounded-lg" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+              </div>
+              <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold">Add representative</button>
+            </form>
+            <div class="space-y-2">
+              ${reps.map(r => `<div class="card p-3 flex items-center justify-between">
+                <div>
+                  <div class="font-semibold text-sm">${escapeHtml(r.name)}</div>
+                  <div class="text-xs" style="color:var(--text-muted)">${escapeHtml(r.role)} · ${escapeHtml(r.block)}</div>
+                </div>
+                <button class="text-xs text-red-600" data-del-rep="${r.id}">Remove</button>
+              </div>`).join('')}
+            </div>
+          </div>`;
+        },
+
+        directory() {
+          const all = getDirectory();
+          return `<div class="card p-4">
+            <h3 class="font-semibold mb-3">📍 Directory entries (${all.length})</h3>
+            <form id="dirForm" class="space-y-3 mb-4 pb-4 border-b" style="border-color:var(--border)">
+              <div class="grid md:grid-cols-2 gap-3">
+                <select id="dCat" class="px-3 py-2 border rounded-lg" style="background:var(--surface); border-color:var(--border); color:var(--text)">
+                  <option value="restaurants">Restaurants</option>
+                  <option value="repair">Repair</option>
+                  <option value="electrical">Electrical</option>
+                  <option value="stationery">Stationery</option>
+                  <option value="printout">Print-out</option>
+                  <option value="laundry">Laundry</option>
+                  <option value="medical">Medical</option>
+                </select>
+                <input id="dName" required placeholder="Name" class="px-3 py-2 border rounded-lg" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+                <input id="dDist" required placeholder="Distance (e.g. 0.5 km)" class="px-3 py-2 border rounded-lg" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+                <input id="dPhone" required placeholder="Phone" class="px-3 py-2 border rounded-lg" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+                <input id="dAddr" required placeholder="Address" class="px-3 py-2 border rounded-lg" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+              </div>
+              <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold">Add entry</button>
+            </form>
+            <div class="space-y-2 max-h-96 overflow-y-auto">
+              ${all.map(d => `<div class="card p-3 flex items-center justify-between">
+                <div>
+                  <div class="font-semibold text-sm">${escapeHtml(d.name)}</div>
+                  <div class="text-xs" style="color:var(--text-muted)">${d.category} · ${escapeHtml(d.distance)}</div>
+                </div>
+                <button class="text-xs text-red-600" data-del-dir="${d.id}">Remove</button>
+              </div>`).join('')}
+            </div>
+          </div>`;
+        },
+
+        setTab(key) {
+          this.currentTab = key;
+          document.getElementById('adminContent').innerHTML = this.render();
+          this.bind();
+        },
+
+        bind() {
+          document.querySelectorAll('.admin-tab').forEach(t => {
+            t.classList.toggle('active', t.dataset.tab === this.currentTab);
+            t.onclick = () => this.setTab(t.dataset.tab);
+          });
+
+          // Pin form
+          if (this.currentTab === 'pin') {
+            document.getElementById('pinForm').addEventListener('submit', e => {
+              e.preventDefault();
+              const u = Auth.currentUser();
+              const posts = getPosts();
+              posts.unshift({
+                id: 'p' + DB.uid(),
+                channelId: document.getElementById('pinChannel').value,
+                authorId: u.id,
+                text: '📌 ' + document.getElementById('pinTitle').value + '\n\n' + document.getElementById('pinText').value,
+                image: null, upvotes: 0, downvotes: 0,
+                upvotedBy: [], downvotedBy: [], comments: [],
+                createdAt: Date.now()
+              });
+              setPosts(posts);
+              // Notify everyone
+              getUsers().forEach(usr => {
+                if (usr.id !== u.id) addNotif(usr.id, '📌 New announcement: ' + document.getElementById('pinTitle').value, 'home.html');
+              });
+              toast('Announcement posted!', 'success');
+              e.target.reset();
+            });
+          }
+
+          // Events form
+          if (this.currentTab === 'events') {
+            document.getElementById('eventForm').addEventListener('submit', e => {
+              e.preventDefault();
+              const events = getEvents();
+              events.push({
+                id: 'e' + DB.uid(),
+                title: document.getElementById('evTitle').value,
+                date: document.getElementById('evDate').value,
+                time: document.getElementById('evTime').value,
+                venue: document.getElementById('evVenue').value,
+                organizer: document.getElementById('evOrg').value,
+                odEligible: document.getElementById('evOD').checked,
+                registered: [],
+                description: document.getElementById('evDesc').value
+              });
+              setEvents(events);
+              toast('Event added!', 'success');
+              this.setTab('events');
+            });
+            document.querySelectorAll('[data-del-event]').forEach(b => {
+              b.addEventListener('click', () => {
+                if (!confirm('Delete this event?')) return;
+                const events = getEvents().filter(x => x.id !== b.dataset.delEvent);
+                setEvents(events);
+                toast('Deleted', 'success');
+                this.setTab('events');
+              });
+            });
+          }
+
+          // Reps form
+          if (this.currentTab === 'reps') {
+            document.getElementById('repForm').addEventListener('submit', e => {
+              e.preventDefault();
+              const reps = getReps();
+              reps.push({
+                id: 'r' + DB.uid(),
+                name: document.getElementById('repName').value,
+                block: document.getElementById('repBlock').value,
+                role: document.getElementById('repRole').value,
+                phone: document.getElementById('repPhone').value,
+                email: document.getElementById('repEmail').value
+              });
+              setReps(reps);
+              toast('Representative added!', 'success');
+              this.setTab('reps');
+            });
+            document.querySelectorAll('[data-del-rep]').forEach(b => {
+              b.addEventListener('click', () => {
+                if (!confirm('Remove this rep?')) return;
+                const reps = getReps().filter(x => x.id !== b.dataset.delRep);
+                setReps(reps);
+                toast('Removed', 'success');
+                this.setTab('reps');
+              });
+            });
+          }
+
+          // Directory form
+          if (this.currentTab === 'directory') {
+            document.getElementById('dirForm').addEventListener('submit', e => {
+              e.preventDefault();
+              const dir = getDirectory();
+              dir.push({
+                id: 'd' + DB.uid(),
+                category: document.getElementById('dCat').value,
+                name: document.getElementById('dName').value,
+                distance: document.getElementById('dDist').value,
+                contact: document.getElementById('dPhone').value,
+                address: document.getElementById('dAddr').value
+              });
+              setDirectory(dir);
+              toast('Added!', 'success');
+              this.setTab('directory');
+            });
+            document.querySelectorAll('[data-del-dir]').forEach(b => {
+              b.addEventListener('click', () => {
+                if (!confirm('Remove this entry?')) return;
+                const dir = getDirectory().filter(x => x.id !== b.dataset.delDir);
+                setDirectory(dir);
+                toast('Removed', 'success');
+                this.setTab('directory');
+              });
+            });
+          }
+
+          // Complaints
+          if (this.currentTab === 'complaints') {
+            document.querySelectorAll('[data-act]').forEach(b => {
+              b.addEventListener('click', () => {
+                const all = getComplaints();
+                const c = all.find(x => x.id === b.dataset.id);
+                if (!c) return;
+                if (b.dataset.act === 'progress' || b.dataset.act === 'resolved') {
+                  c.status = b.dataset.act;
+                  c.updates = c.updates || [];
+                  c.updates.push({ ts: Date.now(), text: `Status changed to ${b.dataset.act === 'progress' ? 'In Progress' : 'Resolved'}` });
+                  setComplaints(all);
+                  // Notify user
+                  addNotif(c.userId, `Your complaint "${c.category}" is now ${b.dataset.act === 'progress' ? 'In Progress' : 'Resolved'}`, 'hostel.html');
+                  toast('Status updated', 'success');
+                  this.setTab('complaints');
+                } else if (b.dataset.act === 'comment') {
+                  const txt = prompt('Add an update message:');
+                  if (!txt) return;
+                  c.updates = c.updates || [];
+                  c.updates.push({ ts: Date.now(), text: txt });
+                  setComplaints(all);
+                  addNotif(c.userId, `Update on complaint "${c.category}": ${txt}`, 'hostel.html');
+                  toast('Update added', 'success');
+                  this.setTab('complaints');
+                }
+              });
+            });
+          }
+        }
+      };
+
+      Admin.setTab('overview');
+    }
+  </script>
+</body>
+</html>

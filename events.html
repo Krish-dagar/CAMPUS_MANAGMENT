@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OD Events — VIT Community</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script> tailwind.config = { darkMode: 'class' }; </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="sticky top-0 z-30 border-b" style="background:var(--surface); border-color:var(--border)">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center gap-4">
+      <a href="home.html" class="flex items-center gap-2 font-bold text-lg" style="color:var(--text)">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold">V</div>
+        <span class="hidden sm:inline">VIT Community</span>
+      </a>
+      <div class="flex-1"></div>
+      <button id="themeToggle" class="text-xl">🌙</button>
+      <a href="profile.html" class="flex items-center gap-2">
+        <div id="userAvatar" class="avatar w-9 h-9 text-sm"></div>
+      </a>
+      <button id="logoutBtn" class="text-sm px-3 py-1.5 border rounded-md" style="border-color:var(--border); color:var(--text-muted)">Logout</button>
+    </div>
+  </header>
+
+  <div class="max-w-6xl mx-auto px-4 py-6">
+    <div class="flex items-center gap-2 text-sm mb-3" style="color:var(--text-muted)">
+      <a href="home.html" class="hover:underline">Home</a><span>/</span>
+      <span style="color:var(--text)">OD Events</span>
+    </div>
+    <h1 class="text-2xl font-bold mb-1" style="color:var(--text)">📅 OD Events Calendar</h1>
+    <p class="text-sm mb-4" style="color:var(--text-muted)">Click any date to see OD-eligible events. Register to add to your profile.</p>
+
+    <div class="grid md:grid-cols-[1fr_300px] gap-4">
+      <div id="calendar"></div>
+      <aside>
+        <div class="card p-4 mb-4">
+          <div class="font-semibold mb-3" style="color:var(--text)">🚀 Upcoming events</div>
+          <div id="upcomingList"></div>
+        </div>
+        <div class="card p-4 text-sm">
+          <div class="font-semibold mb-2" style="color:var(--text)">📌 Tips</div>
+          <ul class="space-y-1" style="color:var(--text-muted)">
+            <li>• Dots = days with events</li>
+            <li>• Green badge = OD eligible</li>
+            <li>• Click any date to register</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/events.js"></script>
+  <script>
+    if (Auth.requireLogin()) {
+      App.initNav({ page: 'events' });
+      Events.refresh();
+    }
+  </script>
+</body>
+</html>

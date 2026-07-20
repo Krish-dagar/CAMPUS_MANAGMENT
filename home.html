@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home — VIT Community</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script> tailwind.config = { darkMode: 'class' }; </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Top nav -->
+  <header class="sticky top-0 z-30 border-b" style="background:var(--surface); border-color:var(--border)">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center gap-4">
+      <button id="mobileMenuBtn" class="md:hidden text-2xl">☰</button>
+      <a href="home.html" class="flex items-center gap-2 font-bold text-lg" style="color:var(--text)">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold">V</div>
+        <span class="hidden sm:inline">VIT Community</span>
+      </a>
+      <div class="flex-1 max-w-xl relative">
+        <input id="globalSearch" type="text" placeholder="Search posts, buildings, people, events…"
+          class="w-full px-4 py-2 border rounded-full text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+          style="background:var(--bg); border-color:var(--border); color:var(--text)" />
+        <div id="searchDropdown" class="hidden absolute top-full left-0 right-0 mt-2 card shadow-lg max-h-96 overflow-y-auto z-50"></div>
+      </div>
+      <button id="themeToggle" class="text-xl" title="Toggle theme">🌙</button>
+      <div class="relative">
+        <button id="notifBtn" class="text-xl relative p-1">🔔
+          <span id="notifDot" class="dot" style="display:none"></span>
+        </button>
+        <div id="notifList" class="hidden absolute right-0 mt-2 w-80 card shadow-lg z-50 max-h-96 overflow-y-auto"></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="profile.html" class="flex items-center gap-2 hover:opacity-80">
+          <div id="userAvatar" class="avatar w-9 h-9 text-sm"></div>
+          <span id="userName" class="hidden md:inline text-sm font-medium" style="color:var(--text)"></span>
+        </a>
+        <button id="logoutBtn" class="text-sm px-3 py-1.5 border rounded-md" style="border-color:var(--border); color:var(--text-muted)">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 py-6 grid md:grid-cols-[260px_minmax(0,1fr)_280px] gap-6">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="md:block">
+      <div class="card p-3 channel-scroll">
+        <div id="channelList"></div>
+      </div>
+      <div class="mt-4 space-y-1">
+        <a class="nav-link" href="map.html" data-page="map">🗺️ Campus Map</a>
+        <a class="nav-link" href="events.html" data-page="events">📅 OD Events</a>
+        <a class="nav-link" href="directory.html" data-page="directory">📍 Near Us</a>
+        <a class="nav-link" href="hostel.html" data-page="hostel" id="hostelNav">🏠 Hostel</a>
+        <a class="nav-link" href="profile.html" data-page="profile">👤 Profile</a>
+        <a class="nav-link" href="admin.html" data-page="admin" id="adminNav" style="display:none">🛡️ Admin</a>
+      </div>
+    </aside>
+
+    <!-- Main feed -->
+    <main>
+      <div id="channelHeader" class="card p-4 mb-4"></div>
+
+      <!-- Composer -->
+      <div class="card p-4 mb-4">
+        <div class="flex gap-3">
+          <div id="composerAvatar"></div>
+          <div class="flex-1">
+            <textarea id="postText" rows="2" placeholder="Share something with the campus…"
+              class="w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+              style="background:var(--surface); border-color:var(--border); color:var(--text)"></textarea>
+            <div class="flex items-center justify-between mt-2">
+              <div class="flex items-center gap-2">
+                <label class="text-sm cursor-pointer px-2 py-1 rounded hover:bg-gray-100" style="color:var(--text-muted)">
+                  📎 Attach image
+                  <input id="postImage" type="file" accept="image/*" class="hidden" />
+                </label>
+                <span id="imageName" class="text-xs" style="color:var(--text-muted)"></span>
+              </div>
+              <button id="postSubmit" class="px-4 py-1.5 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700">Post</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="feed"></div>
+    </main>
+
+    <!-- Right rail -->
+    <aside class="hidden md:block space-y-4">
+      <div class="card p-4">
+        <div class="font-semibold mb-3 flex items-center gap-2">🚀 Quick links</div>
+        <div class="space-y-2 text-sm">
+          <a href="map.html" class="block px-3 py-2 rounded-lg hover:bg-gray-100" style="color:var(--text)">🗺️ Open campus map</a>
+          <a href="events.html" class="block px-3 py-2 rounded-lg hover:bg-gray-100" style="color:var(--text)">📅 View OD events</a>
+          <a href="directory.html" class="block px-3 py-2 rounded-lg hover:bg-gray-100" style="color:var(--text)">📍 Find nearby shops</a>
+          <a href="hostel.html" class="block px-3 py-2 rounded-lg hover:bg-gray-100" style="color:var(--text)">🏠 Hostel info</a>
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <div class="font-semibold mb-3 flex items-center gap-2">📌 Pinned</div>
+        <div id="pinnedList" class="space-y-2 text-sm" style="color:var(--text-muted)">—</div>
+      </div>
+
+      <div class="card p-4">
+        <div class="font-semibold mb-3 flex items-center gap-2">📊 Stats</div>
+        <div class="space-y-2 text-sm">
+          <div class="flex justify-between"><span style="color:var(--text-muted)">Total channels</span><span id="statChannels">0</span></div>
+          <div class="flex justify-between"><span style="color:var(--text-muted)">Total posts</span><span id="statPosts">0</span></div>
+          <div class="flex justify-between"><span style="color:var(--text-muted)">Active users</span><span id="statUsers">0</span></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/channels.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if (!Auth.requireLogin()) {} else {
+      const u = Auth.currentUser();
+
+      // Init nav
+      App.initNav({ page: 'home' });
+      App.initSearch();
+
+      // Show hostel nav only for hostelers
+      if (!Auth.isHosteler()) document.getElementById('hostelNav').style.display = 'none';
+      if (Auth.isAdmin()) document.getElementById('adminNav').style.display = 'flex';
+
+      // Notifications dropdown
+      const notifBtn = document.getElementById('notifBtn');
+      const notifList = document.getElementById('notifList');
+      notifBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        notifList.classList.toggle('hidden');
+        if (!notifList.classList.contains('hidden')) App.renderNotifBell();
+      });
+      document.addEventListener('click', e => {
+        if (!notifBtn.contains(e.target) && !notifList.contains(e.target)) notifList.classList.add('hidden');
+      });
+
+      // Determine current channel
+      const params = new URLSearchParams(window.location.search);
+      let channelId = params.get('channel');
+      if (!channelId) channelId = 'c1'; // default
+
+      // Render sidebar
+      document.getElementById('channelList').innerHTML = Channels.renderSidebar(channelId);
+
+      // Channel header
+      const channel = Channels.getById(channelId);
+      document.getElementById('channelHeader').innerHTML = `
+        <div class="flex items-center gap-3">
+          <div class="text-3xl">${channel.icon || '#'}</div>
+          <div class="flex-1">
+            <h1 class="text-xl font-bold" style="color:var(--text)">${escapeHtml(channel.name)}</h1>
+            <p class="text-sm" style="color:var(--text-muted)">${escapeHtml(channel.description || '')}</p>
+          </div>
+        </div>
+      `;
+
+      // Composer avatar
+      document.getElementById('composerAvatar').innerHTML = avatarHtml(u.name, 40);
+
+      // Render feed
+      function renderFeed() {
+        const posts = Channels.postsIn(channelId);
+        const html = posts.length
+          ? posts.map(p => Channels.renderPost(p, u)).join('')
+          : `<div class="card p-8 text-center" style="color:var(--text-muted)">
+               <div class="text-4xl mb-2">💬</div>
+               <p>No posts yet. Be the first to share something!</p>
+             </div>`;
+        document.getElementById('feed').innerHTML = html;
+      }
+      renderFeed();
+
+      // Post submit
+      document.getElementById('postSubmit').addEventListener('click', () => {
+        const text = document.getElementById('postText').value.trim();
+        const file = document.getElementById('postImage').files[0];
+        if (!text) { toast('Post cannot be empty', 'error'); return; }
+
+        const finalize = (imgData) => {
+          Channels.create({ channelId, text, image: imgData });
+          document.getElementById('postText').value = '';
+          document.getElementById('postImage').value = '';
+          document.getElementById('imageName').textContent = '';
+          renderFeed();
+          updateStats();
+          toast('Posted!', 'success');
+        };
+
+        if (file) {
+          if (file.size > 500 * 1024) { toast('Image must be under 500KB', 'error'); return; }
+          const reader = new FileReader();
+          reader.onload = e => finalize(e.target.result);
+          reader.readAsDataURL(file);
+        } else {
+          finalize(null);
+        }
+      });
+
+      document.getElementById('postImage').addEventListener('change', e => {
+        const f = e.target.files[0];
+        if (f) document.getElementById('imageName').textContent = f.name;
+      });
+
+      // Feed actions
+      document.getElementById('feed').addEventListener('click', e => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const postId = btn.dataset.postId;
+
+        if (action === 'up' || action === 'down') {
+          Channels.vote(postId, action);
+          renderFeed();
+        } else if (action === 'comment') {
+          const form = document.querySelector(`.comment-form[data-post-id="${postId}"]`);
+          if (form) form.classList.toggle('hidden');
+        } else if (action === 'submit-comment') {
+          const form = document.querySelector(`.comment-form[data-post-id="${postId}"]`);
+          const input = form.querySelector('input');
+          Channels.addComment(postId, input.value);
+          renderFeed();
+        } else if (action === 'share') {
+          navigator.clipboard.writeText(window.location.href + '#' + postId).then(() => toast('Link copied!', 'success'));
+        } else if (action === 'report') {
+          toast('Post reported. Moderators will review.', 'info');
+        }
+      });
+
+      // Pinned & stats
+      function updateStats() {
+        const allPosts = getPosts();
+        const allUsers = getUsers();
+        const allChannels = Channels.visibleChannels();
+
+        document.getElementById('statChannels').textContent = allChannels.length;
+        document.getElementById('statPosts').textContent = allPosts.length;
+        document.getElementById('statUsers').textContent = allUsers.length;
+
+        const pinned = allPosts.filter(p => p.upvotes >= 10).slice(0, 3);
+        document.getElementById('pinnedList').innerHTML = pinned.length
+          ? pinned.map(p => `<div class="truncate">📌 ${escapeHtml(p.text.slice(0, 80))}${p.text.length > 80 ? '…' : ''}</div>`).join('')
+          : '<div class="text-sm">—</div>';
+      }
+      updateStats();
+    }
+  </script>
+</body>
+</html>

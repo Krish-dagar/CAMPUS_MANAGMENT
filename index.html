@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIT Community — Sign in</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="auth-bg flex items-center justify-center p-4">
+    <div class="w-full max-w-5xl grid md:grid-cols-2 gap-6 bg-white rounded-2xl shadow-2xl overflow-hidden">
+      <!-- Brand panel -->
+      <div class="hidden md:flex flex-col justify-between p-10 text-white" style="background: linear-gradient(135deg, #4f46e5, #7c3aed);">
+        <div>
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-12 h-12 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center text-2xl font-bold">V</div>
+            <div>
+              <div class="text-2xl font-bold">VIT Community</div>
+              <div class="text-sm opacity-80">Campus in your pocket</div>
+            </div>
+          </div>
+          <h1 class="text-3xl font-bold leading-tight mb-4">Everything VIT, in one place.</h1>
+          <p class="opacity-90 leading-relaxed">
+            Discuss. Discover. Connect. Discussion channels for every branch, club & hostel —
+            plus an interactive campus map, OD events calendar, and a near-us directory of
+            restaurants, repair shops & more.
+          </p>
+        </div>
+        <div class="space-y-3 text-sm">
+          <div class="flex items-center gap-2"><span>💬</span> Discussion channels for every topic</div>
+          <div class="flex items-center gap-2"><span>🗺️</span> Interactive campus map with clickable buildings</div>
+          <div class="flex items-center gap-2"><span>🏠</span> Hostel management for hostelers</div>
+          <div class="flex items-center gap-2"><span>📅</span> OD events calendar</div>
+          <div class="flex items-center gap-2"><span>🍴</span> Restaurants, repair & electrical shops near campus</div>
+        </div>
+      </div>
+
+      <!-- Auth forms -->
+      <div class="p-8 md:p-10" id="authCard">
+        <div class="md:hidden flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white text-xl font-bold">V</div>
+          <div class="text-xl font-bold" style="color:var(--text)">VIT Community</div>
+        </div>
+
+        <!-- Tab switcher -->
+        <div class="flex gap-2 mb-6 bg-gray-100 p-1 rounded-lg">
+          <button id="tabLogin" class="flex-1 py-2 rounded-md font-medium text-sm bg-white shadow-sm" style="color:var(--text)">Sign in</button>
+          <button id="tabRegister" class="flex-1 py-2 rounded-md font-medium text-sm" style="color:var(--text-muted)">Register</button>
+        </div>
+
+        <!-- Login form -->
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label class="text-sm font-medium block mb-1" style="color:var(--text)">College email</label>
+            <input id="loginEmail" type="email" required placeholder="firstname.lastname@vitstudent.ac.in"
+              class="w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+          </div>
+          <div>
+            <label class="text-sm font-medium block mb-1" style="color:var(--text)">Password</label>
+            <input id="loginPassword" type="password" required placeholder="Your password"
+              class="w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+          </div>
+          <button type="submit" class="w-full py-2.5 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition">
+            Sign in
+          </button>
+        </form>
+
+        <!-- Register form -->
+        <form id="registerForm" class="space-y-3 hidden">
+          <div>
+            <label class="text-sm font-medium block mb-1" style="color:var(--text)">Full name</label>
+            <input id="regName" type="text" required placeholder="e.g. Rahul Sharma"
+              class="w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+          </div>
+          <div>
+            <label class="text-sm font-medium block mb-1" style="color:var(--text)">College email</label>
+            <input id="regEmail" type="email" required placeholder="firstname.lastname@vitstudent.ac.in"
+              class="w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+            <div class="text-xs mt-1" style="color:var(--text-muted)">Must end with @vitstudent.ac.in</div>
+          </div>
+          <div>
+            <label class="text-sm font-medium block mb-1" style="color:var(--text)">Password</label>
+            <input id="regPassword" type="password" required minlength="4" placeholder="At least 4 characters"
+              class="w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500" style="background:var(--surface); border-color:var(--border); color:var(--text)" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-sm font-medium block mb-1" style="color:var(--text)">I am a</label>
+              <select id="regRole" required class="w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500" style="background:var(--surface); border-color:var(--border); color:var(--text)">
+                <option value="dayscholar">Day Scholar</option>
+                <option value="hosteler">Hosteler</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-sm font-medium block mb-1" style="color:var(--text)">Gender</label>
+              <select id="regGender" required class="w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500" style="background:var(--surface); border-color:var(--border); color:var(--text)">
+                <option value="male">Boy</option>
+                <option value="female">Girl</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3" id="regHostelBlock" style="display:none">
+            <div>
+              <label class="text-sm font-medium block mb-1" style="color:var(--text)">Hostel block</label>
+              <select id="regHostel" class="w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500" style="background:var(--surface); border-color:var(--border); color:var(--text)">
+                <option value="MH-A">MH-A (Mens A)</option>
+                <option value="MH-B">MH-B (Mens B)</option>
+                <option value="MH-C">MH-C (Mens C)</option>
+                <option value="LH-1">LH-1 (Ladies 1)</option>
+                <option value="LH-2">LH-2 (Ladies 2)</option>
+                <option value="LH-3">LH-3 (Ladies 3)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-sm font-medium block mb-1" style="color:var(--text)">Branch</label>
+              <select id="regBranch" class="w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500" style="background:var(--surface); border-color:var(--border); color:var(--text)">
+                <option value="CSE">CSE</option>
+                <option value="ECE">ECE</option>
+                <option value="Mech">Mech</option>
+                <option value="EEE">EEE</option>
+                <option value="Civil">Civil</option>
+                <option value="Bio">BioTech</option>
+                <option value="IT">IT</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-sm font-medium block mb-1" style="color:var(--text)">Year</label>
+              <select id="regYear" class="w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-indigo-500" style="background:var(--surface); border-color:var(--border); color:var(--text)">
+                <option value="1">1st year</option>
+                <option value="2">2nd year</option>
+                <option value="3">3rd year</option>
+                <option value="4">4th year</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition">
+            Create account
+          </button>
+        </form>
+
+        <!-- Demo accounts -->
+        <div class="mt-6 p-3 bg-gray-50 rounded-lg text-xs" style="color:var(--text-muted)">
+          <div class="font-semibold mb-2" style="color:var(--text)">Demo accounts (password: <code class="bg-white px-1 rounded">password</code>)</div>
+          <button class="demoFill block w-full text-left py-1 hover:underline" data-email="rahul.sharma2024@vitstudent.ac.in">
+            👨 Boy, Day Scholar, CSE — <code>rahul.sharma2024@vitstudent.ac.in</code>
+          </button>
+          <button class="demoFill block w-full text-left py-1 hover:underline" data-email="priya.patel2024@vitstudent.ac.in">
+            👩 Girl, Hosteler, ECE — <code>priya.patel2024@vitstudent.ac.in</code>
+          </button>
+          <button class="demoFill block w-full text-left py-1 hover:underline" data-email="admin.vit2024@vitstudent.ac.in">
+            🛡️ Admin / Rep — <code>admin.vit2024@vitstudent.ac.in</code>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // If already logged in, go straight to home
+    if (Auth.isLoggedIn()) {
+      window.location.href = 'home.html';
+    }
+
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const regRole = document.getElementById('regRole');
+    const regHostelBlock = document.getElementById('regHostelBlock');
+
+    function showLogin() {
+      tabLogin.classList.add('bg-white', 'shadow-sm');
+      tabRegister.classList.remove('bg-white', 'shadow-sm');
+      loginForm.classList.remove('hidden');
+      registerForm.classList.add('hidden');
+    }
+    function showRegister() {
+      tabRegister.classList.add('bg-white', 'shadow-sm');
+      tabLogin.classList.remove('bg-white', 'shadow-sm');
+      registerForm.classList.remove('hidden');
+      loginForm.classList.add('hidden');
+    }
+
+    tabLogin.addEventListener('click', showLogin);
+    tabRegister.addEventListener('click', showRegister);
+
+    regRole.addEventListener('change', () => {
+      regHostelBlock.style.display = regRole.value === 'hosteler' ? 'grid' : 'none';
+    });
+
+    // Demo fill
+    document.querySelectorAll('.demoFill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        showLogin();
+        document.getElementById('loginEmail').value = btn.dataset.email;
+        document.getElementById('loginPassword').value = 'password';
+      });
+    });
+
+    // Login submit
+    loginForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      const r = Auth.login(email, password);
+      if (!r.ok) { toast(r.error, 'error'); return; }
+      toast('Welcome back, ' + r.user.name + '!', 'success');
+      setTimeout(() => window.location.href = 'home.html', 400);
+    });
+
+    // Register submit
+    registerForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const r = Auth.register({
+        name: document.getElementById('regName').value,
+        email: document.getElementById('regEmail').value,
+        password: document.getElementById('regPassword').value,
+        role: document.getElementById('regRole').value,
+        gender: document.getElementById('regGender').value,
+        branch: document.getElementById('regBranch').value,
+        year: document.getElementById('regYear').value,
+        hostel: document.getElementById('regHostel').value
+      });
+      if (!r.ok) { toast(r.error, 'error'); return; }
+      toast('Account created! Welcome to VIT Community 🎉', 'success');
+      setTimeout(() => window.location.href = 'home.html', 600);
+    });
+  </script>
+</body>
+</html>
